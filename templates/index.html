@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Bank ATM - Secure Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="atm-container">
+        <!-- Dashboard Header -->
+        <header class="atm-header">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>GLOBAL BANK</span>
+            </div>
+            <div class="status-indicator">
+                <span id="system-time"></span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="atm-screen">
+            <!-- Screen 1: Welcome / Insert Card -->
+            <section id="screen-welcome" class="screen active">
+                <div class="welcome-content">
+                    <h1>Welcome</h1>
+                    <p>Please insert your card to begin</p>
+                    <div class="card-slot-animation">
+                        <div class="card"></div>
+                        <div class="slot"></div>
+                    </div>
+                    <button id="btn-insert-card" class="btn-primary">CONTINUE</button>
+                </div>
+            </section>
+
+            <!-- Screen 2: PIN Entry -->
+            <section id="screen-pin" class="screen">
+                <div class="pin-content">
+                    <h2>Enter Your PIN</h2>
+                    <div class="pin-display">
+                        <div class="pin-dot"></div>
+                        <div class="pin-dot"></div>
+                        <div class="pin-dot"></div>
+                        <div class="pin-dot"></div>
+                    </div>
+                    <div class="numpad">
+                        <button class="num">1</button><button class="num">2</button><button class="num">3</button>
+                        <button class="num">4</button><button class="num">5</button><button class="num">6</button>
+                        <button class="num">7</button><button class="num">8</button><button class="num">9</button>
+                        <button class="btn-clear">CLEAR</button><button class="num">0</button><button class="btn-enter"
+                            id="btn-pin-enter">ENTER</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screen 3: Security Scan (YOLO Integration) -->
+            <section id="screen-scan" class="screen">
+                <div class="scan-content">
+                    <div class="scan-header">
+                        <h2><i class="fas fa-shield-alt"></i> Security Verification</h2>
+                        <p>Face visibility is required for this transaction</p>
+                    </div>
+
+                    <div class="video-container">
+                        <div class="camera-placeholder">
+                            <i class="fas fa-camera"></i>
+                            <p>Initializing Camera...</p>
+                        </div>
+                        <img id="webcam-feed" src="" alt="Webcam Stream">
+                        <div class="scan-overlay">
+                            <div class="scan-line"></div>
+                        </div>
+                        <!-- HUD Corners (bottom-left & top-right) -->
+                        <div class="hud-corner hud-top-right"></div>
+                        <div class="hud-corner hud-bottom-left"></div>
+                        <!-- Alert Popups -->
+                        <div id="security-alert" class="security-popup hidden">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span id="alert-msg">PLEASE REMOVE MASK</span>
+                        </div>
+                    </div>
+
+                    <div class="status-bar">
+                        <div class="status-item" id="status-face">
+                            <i class="fas fa-user-check"></i> Face Detected
+                        </div>
+                        <div class="status-item warning" id="status-mask">
+                            <i class="fas fa-mask"></i> Mask Detected
+                        </div>
+                    </div>
+
+                    <div class="scan-footer">
+                        <button id="btn-proceed" class="btn-primary disabled" disabled>PROCEED</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Screen 4: Success / Main Menu -->
+            <section id="screen-menu" class="screen">
+                <div class="menu-content">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h1>Access Granted</h1>
+                    <p>Select an option below</p>
+                    <div class="menu-grid">
+                        <button class="menu-btn" onclick="showScreen('withdrawal')"><i class="fas fa-money-bill-wave"></i> WITHDRAWAL</button>
+                        <button class="menu-btn" onclick="showScreen('balance')"><i class="fas fa-wallet"></i> BALANCE ENQUIRY</button>
+                        <button class="menu-btn" onclick="showScreen('ministatement')"><i class="fas fa-receipt"></i> MINI STATEMENT</button>
+                        <button class="menu-btn" onclick="showScreen('pinchange')"><i class="fas fa-key"></i> PIN CHANGE</button>
+                    </div>
+                </div>
+            </section>
+            <!-- Screen 5: Withdrawal -->
+            <section id="screen-withdrawal" class="screen">
+                <div class="menu-content">
+                    <h2>Withdrawal</h2>
+                    <p>Select or enter amount to withdraw</p>
+                    <div class="menu-grid">
+                        <button class="menu-btn amt-btn" data-amt="500">₹ 500</button>
+                        <button class="menu-btn amt-btn" data-amt="1000">₹ 1000</button>
+                        <button class="menu-btn amt-btn" data-amt="2000">₹ 2000</button>
+                        <button class="menu-btn amt-btn" data-amt="5000">₹ 5000</button>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <input type="number" id="custom-amount" placeholder="Other Amount" class="input-field" style="padding: 15px; border-radius: 10px; border: none; font-size: 1.2rem; width: 200px; text-align: center;">
+                        <button id="btn-withdraw-custom" class="btn-primary" style="padding: 15px 30px; margin-left: 10px;">ENTER</button>
+                    </div>
+                    <button class="btn-cancel" style="margin-top: 30px;" onclick="showScreen('menu')">CANCEL</button>
+                </div>
+            </section>
+
+            <!-- Screen 6: Balance Enquiry -->
+            <section id="screen-balance" class="screen">
+                <div class="menu-content">
+                    <h2>Available Balance</h2>
+                    <h1 style="margin: 30px 0; font-size: 3rem; color: var(--success);">₹ 25,430.50</h1>
+                    <button class="btn-primary" onclick="showScreen('menu')">BACK TO MENU</button>
+                    <button class="btn-cancel" style="margin-top: 20px;" onclick="showScreen('welcome')">EXIT</button>
+                </div>
+            </section>
+
+            <!-- Screen 7: Mini Statement -->
+            <section id="screen-ministatement" class="screen">
+                <div class="menu-content" style="width: 100%; max-width: 500px;">
+                    <h2>Mini Statement</h2>
+                    <div class="statement-list" style="margin: 20px 0; text-align: left; background: var(--glass-bg); padding: 20px; border-radius: 15px;">
+                        <p style="border-bottom: 1px solid var(--glass-border); padding: 10px 0;">22 Mar - ATM WDL - <span style="color: var(--error);">₹ 500.00</span></p>
+                        <p style="border-bottom: 1px solid var(--glass-border); padding: 10px 0;">20 Mar - UPI TFR - <span style="color: var(--success);">+₹ 2,000.00</span></p>
+                        <p style="border-bottom: 1px solid var(--glass-border); padding: 10px 0;">18 Mar - POS DBIT - <span style="color: var(--error);">₹ 1,250.00</span></p>
+                        <p style="border-bottom: 1px solid var(--glass-border); padding: 10px 0;">15 Mar - NEFT CR - <span style="color: var(--success);">+₹ 15,000.00</span></p>
+                        <p style="padding: 10px 0;">Available Balance: ₹ 25,430.50</p>
+                    </div>
+                    <button class="btn-primary" onclick="showScreen('menu')">BACK TO MENU</button>
+                </div>
+            </section>
+
+            <!-- Screen 8: PIN Change -->
+            <section id="screen-pinchange" class="screen">
+                <div class="menu-content">
+                    <h2>Change PIN</h2>
+                    <p>Enter your details below</p>
+                    <div style="display: flex; flex-direction: column; gap: 15px; margin: 30px 0;">
+                        <input type="password" placeholder="Old PIN" class="input-field" maxlength="4" style="padding: 15px; border-radius: 10px; border: none; font-size: 1.2rem; text-align: center;">
+                        <input type="password" placeholder="New PIN" class="input-field" maxlength="4" style="padding: 15px; border-radius: 10px; border: none; font-size: 1.2rem; text-align: center;">
+                        <input type="password" placeholder="Confirm New PIN" class="input-field" maxlength="4" style="padding: 15px; border-radius: 10px; border: none; font-size: 1.2rem; text-align: center;">
+                    </div>
+                    <button class="btn-primary" onclick="alert('PIN Changed Successfully!'); showScreen('welcome');">SUBMIT</button>
+                    <button class="btn-cancel" style="margin-top: 20px;" onclick="showScreen('menu')">CANCEL</button>
+                </div>
+            </section>
+
+            <!-- Screen 9: Transaction Processing -->
+            <section id="screen-processing" class="screen">
+                <div class="menu-content">
+                    <div class="camera-placeholder" style="position: static; transform: none; margin-bottom: 20px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 4rem; color: var(--primary);"></i>
+                    </div>
+                    <h2>Processing Transaction</h2>
+                    <p>Please wait...</p>
+                </div>
+            </section>
+
+            <!-- Screen 10: Cash Dispense -->
+            <section id="screen-dispense" class="screen">
+                <div class="menu-content">
+                    <div class="success-icon">
+                        <i class="fas fa-money-bill-wave" style="color: var(--success);"></i>
+                    </div>
+                    <h2>Please collect your cash</h2>
+                    <p>Transaction Successful</p>
+                    <button class="btn-primary" style="margin-top: 30px;" onclick="showScreen('welcome')">FINISH</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="atm-footer">
+            <p>&copy; 2026 Global Bank Security Services</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
